@@ -24,3 +24,17 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.ar-container {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.ar-container video {
+  object-fit: cover;
+}
+
+.ar-container canvas {
+  object-fit: cover;
+}

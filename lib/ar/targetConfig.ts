@@ -1,6 +1,6 @@
 import type { TargetConfig } from "./types";
 
-export const MIND_FILE_PATH = "/targets/nameplates.mind";
+export const MIND_FILE_PATH = "/targets/targets.mind";
 
 export const targets: TargetConfig[] = [
   {

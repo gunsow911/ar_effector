@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
+const isGitHubPages = process.env.GITHUB_ACTIONS === "true";
+const repoName = "ar_effector";
+
 const nextConfig: NextConfig = {
+  output: "export",
+  basePath: isGitHubPages ? `/${repoName}` : "",
+  assetPrefix: isGitHubPages ? `/${repoName}/` : "",
   turbopack: {
     resolveAlias: {
       fs: { browser: "./lib/ar/empty-module.js" },

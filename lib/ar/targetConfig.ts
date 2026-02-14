@@ -1,6 +1,7 @@
 import type { TargetConfig } from "./types";
 
-export const MIND_FILE_PATH = "/targets/targets.mind";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export const MIND_FILE_PATH = `${basePath}/targets/targets.mind`;
 
 export const targets: TargetConfig[] = [
   {

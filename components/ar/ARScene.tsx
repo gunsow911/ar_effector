@@ -4,10 +4,43 @@ import { useEffect, useRef, useState } from "react";
 import { targets, MIND_FILE_PATH } from "@/lib/ar/targetConfig";
 import type { ParticleSystemHandle, DecorativeFrameHandle } from "@/lib/ar/types";
 
+function useIsPortrait() {
+  const [isPortrait, setIsPortrait] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      setIsPortrait(window.innerHeight > window.innerWidth);
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  return isPortrait;
+}
+
+async function tryLockLandscape() {
+  try {
+    // フルスクリーンに入る（orientation.lockに必要）
+    if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+    }
+  } catch {
+    // iOS Safari等は非対応
+  }
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await (screen.orientation as any).lock("landscape");
+  } catch {
+    // 非対応ブラウザ（iOS Safari等）は無視
+  }
+}
+
 function ARView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scanning, setScanning] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const isPortrait = useIsPortrait();
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -117,6 +150,13 @@ function ARView() {
           </div>
         </div>
       )}
+
+      {isPortrait && (
+        <div className="fixed inset-0 flex flex-col items-center justify-center bg-black/90 z-30 text-white">
+          <div className="text-6xl mb-4 animate-[spin_2s_ease-in-out_infinite]">📱</div>
+          <p className="text-lg font-bold">スマホを横向きにしてください</p>
+        </div>
+      )}
     </>
   );
 }
@@ -127,6 +167,7 @@ export default function ARScene() {
 
   const requestCamera = async () => {
     try {
+      await tryLockLandscape();
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       stream.getTracks().forEach((track) => track.stop());
       setGranted(true);
